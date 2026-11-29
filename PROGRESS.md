@@ -1,6 +1,6 @@
 # Progress
 
-## Current state (updated 2026-11-28 16:00 IST)
+## Current state (updated 2026-11-29 11:50 IST)
 
 The unattended chain `scripts/run_chain.ps1` is running (log: `logs/chain.log`, UTF-16; read with
 `Get-Content logs\chain.log -Tail 20`). Plan B: agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`,
@@ -42,6 +42,8 @@ survives VS Code exits and restarts at logon.
 
 Incidents: 2026-11-27 00:50 the chain process died with no error (most likely killed with its parent VS Code process
 tree); resumed 15:10. 2026-11-28 13:37 a judge 503 stopped it (DEEPDIVE 16.6, fixed); resumed 15:19.
+2026-11-29 ~11:45 the chain died again while sleeping for the quota reset (no error, no crash report, no reboot);
+restarted 11:46, nothing lost. The session watcher now restarts the chain automatically (up to 3 times).
 
 ## 2026-11-26 (evening, new laptop): probe, spike, corpus, ingest, candidates done
 
