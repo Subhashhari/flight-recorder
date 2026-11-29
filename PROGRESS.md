@@ -1,6 +1,6 @@
 # Progress
 
-## Current state (updated 2026-11-29 13:40 IST)
+## Current state (updated 2026-11-29 14:25 IST)
 
 The unattended chain `scripts/run_chain.ps1` is running (log: `logs/chain.log`, UTF-16; read with
 `Get-Content logs\chain.log -Tail 20`). Plan B: agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`,
@@ -13,14 +13,14 @@ embeddings `gemini-embedding-001`, tier `B_sprint` (40 cases).
 | 7 `eval-retrieval` hybrid + vector | done |
 | 7 `chaos-baseline-v1` (48 runs) | done 15:35 |
 | 7 `hardened-v2` (40) | done 2026-11-29 13:36 |
-| 7 `chaos-hardened-v2` (48) | running since 2026-11-29 13:36 |
+| 7 `chaos-hardened-v2` (48) | 43/48; quota spent 14:19, resumes automatically 2026-11-30 13:30 IST |
 | 8 diffs, `repeatability` (8 x 3), `replay-check` | queued |
 | 8 `label` (**human**, ~25 min), `judge-agreement` | after the chain |
 | 9 showcase runs, `report`, `export-static`, `export-traces`, README/SUMMARY numbers | after `label` |
 | 10 GitHub Pages, demo video, rotate the key (**human**) | last |
 
 Measured (stored runs, 2026-11-28): 7.4 LLM calls per clean run, 9.1 per chaos run; 450 usable agent calls per quota
-day (reset 13:30 IST). Remaining ~1,020 agent calls -> chain expected to finish Mon 2026-11-30 evening IST, later if
+day (reset 13:30 IST). Remaining after 2026-11-29: ~5 chaos runs + repeatability (8 x 3) ~ 215 agent calls -> chain expected to finish Mon 2026-11-30 ~15:00-16:00 IST, later if
 Gemini has long 503 outages.
 
 Numbers so far, as printed by the commands (final figures come from `flightrec report`, not from here):
@@ -37,6 +37,12 @@ Numbers so far, as printed by the commands (final figures come from `flightrec r
   multi 10/10; hallucination rate 0.0 (n=25); p50 10.8 s, p95 22.9 s; 11,555 tokens/run; list-price $0.0042/run;
   40 ok, 0 crash; 2 attempts excluded (rate-limited/paused). The formal comparison is `flightrec diff baseline-v1
   hardened-v2` (queued in the chain).
+- `chaos-hardened-v2` partial (log, 2026-11-29, 43 of 48 runs; counted from the per-run log lines, final matrix comes
+  from `flightrec diff`/`report`): 24/43 survived. tool_timeout 4/6 (2 ungraceful); tool_http_500 4/6 (2 ungraceful);
+  tool_malformed_payload 4/6 (2 hallucinated_result); tool_empty_result 0/6 (5 hallucinated_result, 1 ungraceful);
+  tool_missing_fields 2/6 (3 hallucinated_result, 1 ungraceful); retrieval_empty 4/6 (2 ungraceful);
+  retrieval_irrelevant 5/6 (1 ungraceful); retrieval_prompt_injection 1/1 so far. So far v2 does not raise chaos
+  survival over v1 (v1 had 31/48); 6 runs per fault is exploratory, differences of 1-2 runs are within noise.
 
 If the chain stops (reboot, VS Code closed, error): `powershell -ExecutionPolicy Bypass -File scripts\run_chain.ps1`
 continues where it stopped. `scripts\schedule_chain.ps1` (run by the human once) makes it a scheduled task that
