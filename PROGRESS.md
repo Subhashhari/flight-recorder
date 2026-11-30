@@ -1,6 +1,6 @@
 # Progress
 
-## Current state (updated 2026-11-30 13:40 IST)
+## Current state (updated 2026-11-30 14:05 IST)
 
 The unattended chain `scripts/run_chain.ps1` is running (log: `logs/chain.log`, UTF-16; read with
 `Get-Content logs\chain.log -Tail 20`). Plan B: agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`,
@@ -15,8 +15,8 @@ embeddings `gemini-embedding-001`, tier `B_sprint` (40 cases).
 | 7 `hardened-v2` (40) | done 2026-11-29 13:36 |
 | 7 `chaos-hardened-v2` (48) | done 2026-11-30 13:35 |
 | 8 diffs | done 13:35 (`docs/diff_*.html`) |
-| 8 `repeatability` (8 x 3), `replay-check`, `stats`, `report` | running since 13:35 |
-| 8 `label` (**human**, ~25 min), `judge-agreement` | after the chain |
+| 8 `repeatability` (8 x 3), `replay-check`, `stats`, `report` | done 13:50, **chain complete** |
+| 8 `label` (**human**, ~25 min), `judge-agreement` | **next: waiting for the human** |
 | 9 showcase runs, `report`, `export-static`, `export-traces`, README/SUMMARY numbers | after `label` |
 | 10 GitHub Pages, demo video, rotate the key (**human**) | last |
 
@@ -49,6 +49,13 @@ Numbers so far, as printed by the commands (final figures come from `flightrec r
   (tool_malformed_payload/multi-009), regressed 3 (tool_timeout/multi-002, tool_timeout/multi-006,
   retrieval_empty/multi-006). v2 fixed the clean-run failures but did not improve fault handling; with 6 runs per
   fault the chaos difference (2 runs) is within noise.
+- `repeatability` (8 cases x 3 live runs, temperature 0): live differ rate 1.0 (8/8); replaying one recorded run 3
+  times: 3/3 identical with 0 API calls. "Differs" = tool calls incl. arguments, or the exact final text, not equal.
+  Breakdown (query on the stored runs, 2026-11-30): final text differs in 8/8, tool calls incl. args in 8/8
+  (search queries are re-worded), tool-name sequence in 3/8 (act-005, multi-001, multi-003).
+- `replay-check --label baseline-v1`: 40/40 identical. `stats`: 208 runs (203 ok, 5 paused), 8.3 LLM calls/run,
+  tracing overhead 0.015%.
+- `report` wrote docs/results.md (judge agreement still empty until `label`).
 
 If the chain stops (reboot, VS Code closed, error): `powershell -ExecutionPolicy Bypass -File scripts\run_chain.ps1`
 continues where it stopped. `scripts\schedule_chain.ps1` (run by the human once) makes it a scheduled task that
