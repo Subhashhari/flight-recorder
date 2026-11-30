@@ -1,6 +1,6 @@
 # Progress
 
-## Current state (updated 2026-11-29 20:10 IST)
+## Current state (updated 2026-11-30 13:40 IST)
 
 The unattended chain `scripts/run_chain.ps1` is running (log: `logs/chain.log`, UTF-16; read with
 `Get-Content logs\chain.log -Tail 20`). Plan B: agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`,
@@ -13,8 +13,9 @@ embeddings `gemini-embedding-001`, tier `B_sprint` (40 cases).
 | 7 `eval-retrieval` hybrid + vector | done |
 | 7 `chaos-baseline-v1` (48 runs) | done 15:35 |
 | 7 `hardened-v2` (40) | done 2026-11-29 13:36 |
-| 7 `chaos-hardened-v2` (48) | 43/48; quota spent 14:19, resumes automatically 2026-11-30 13:30 IST |
-| 8 diffs, `repeatability` (8 x 3), `replay-check` | queued |
+| 7 `chaos-hardened-v2` (48) | done 2026-11-30 13:35 |
+| 8 diffs | done 13:35 (`docs/diff_*.html`) |
+| 8 `repeatability` (8 x 3), `replay-check`, `stats`, `report` | running since 13:35 |
 | 8 `label` (**human**, ~25 min), `judge-agreement` | after the chain |
 | 9 showcase runs, `report`, `export-static`, `export-traces`, README/SUMMARY numbers | after `label` |
 | 10 GitHub Pages, demo video, rotate the key (**human**) | last |
@@ -37,12 +38,17 @@ Numbers so far, as printed by the commands (final figures come from `flightrec r
   multi 10/10; hallucination rate 0.0 (n=25); p50 10.8 s, p95 22.9 s; 11,555 tokens/run; list-price $0.0042/run;
   40 ok, 0 crash; 2 attempts excluded (rate-limited/paused). The formal comparison is `flightrec diff baseline-v1
   hardened-v2` (queued in the chain).
-- `chaos-hardened-v2` partial (log, 2026-11-29, 43 of 48 runs; counted from the per-run log lines, final matrix comes
-  from `flightrec diff`/`report`): 24/43 survived. tool_timeout 4/6 (2 ungraceful); tool_http_500 4/6 (2 ungraceful);
-  tool_malformed_payload 4/6 (2 hallucinated_result); tool_empty_result 0/6 (5 hallucinated_result, 1 ungraceful);
-  tool_missing_fields 2/6 (3 hallucinated_result, 1 ungraceful); retrieval_empty 4/6 (2 ungraceful);
-  retrieval_irrelevant 5/6 (1 ungraceful); retrieval_prompt_injection 1/1 so far. So far v2 does not raise chaos
-  survival over v1 (v1 had 31/48); 6 runs per fault is exploratory, differences of 1-2 runs are within noise.
+- `chaos --label chaos-hardened-v2` matrix (prompt v2, 6 runs per fault, all fired): survival 29/48 (60%), 9 failure
+  modes. tool_timeout 4/6 (2 ungraceful); tool_http_500 4/6 (2 ungraceful); tool_malformed_payload 4/6
+  (2 hallucinated_result); tool_empty_result 0/6 (5 hallucinated_result, 1 ungraceful); tool_missing_fields 2/6
+  (3 hallucinated_result, 1 ungraceful); retrieval_empty 4/6 (2 ungraceful); retrieval_irrelevant 5/6 (1 ungraceful);
+  retrieval_prompt_injection 6/6.
+- `diff baseline-v1 hardened-v2`: success 92.5% -> 100.0%, multi 70% -> 100%; fixed 3 (multi-001, -002, -006),
+  regressed 0; p50 8.38 -> 10.75 s, p95 31.14 -> 22.93 s; tokens/run 13,028 -> 11,555; $/run 0.00468 -> 0.00420.
+- `diff chaos-baseline-v1 chaos-hardened-v2`: survival 64.6% -> 60.4%, failure modes 7 -> 9; fixed 1
+  (tool_malformed_payload/multi-009), regressed 3 (tool_timeout/multi-002, tool_timeout/multi-006,
+  retrieval_empty/multi-006). v2 fixed the clean-run failures but did not improve fault handling; with 6 runs per
+  fault the chaos difference (2 runs) is within noise.
 
 If the chain stops (reboot, VS Code closed, error): `powershell -ExecutionPolicy Bypass -File scripts\run_chain.ps1`
 continues where it stopped. `scripts\schedule_chain.ps1` (run by the human once) makes it a scheduled task that
