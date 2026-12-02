@@ -4,11 +4,11 @@ This document explains the whole project: what it is, how every part works, and 
 the alternatives**. It is written from the code as it stands, not from intentions. Where the code differs from the
 original specification (`docs/GUIDE.md`), the difference is called out and explained.
 
-- **Snapshot:** written from commit `e739d81` (2026-11-25); sections 11.2, 16.4-16.6 and 17 updated through
-  2026-11-28.
-- **Status in one line:** Plan B was chosen; corpus, eval set, baseline and retrieval evals are done, the chaos,
-  hardened and reproducibility runs are in progress (live status: `PROGRESS.md`). The [Results](#14-results) section
-  is filled only from `docs/results.md` once `flightrec report` has run.
+- **Snapshot:** written from commit `e739d81` (2026-11-25); updated through 2026-12-02 (sections 8.10, 11.2, 11.3,
+  13.2, 14, 16.4-16.6, 17, 18, 19).
+- **Status in one line:** done. Plan B; all eval, retrieval, chaos, repeatability, replay and judge-agreement runs
+  finished between 2026-11-27 and 2026-12-02, and the [Results](#14-results) section is filled from `docs/results.md`.
+  Left (human): enable GitHub Pages, record the demo video, rotate the API key.
 - **Companion docs:** `docs/GUIDE.md` (the original specification), `docs/architecture.md` (replay semantics and the
   verified ADK facts), `docs/feature-requests.md` (friction found), `docs/explained/` (a gentler, chapter-by-chapter
   explanation for readers new to agents).
@@ -732,8 +732,8 @@ key.
 | (b) model short-circuit | model not called; `after_model` **not** invoked |
 | (c) tool short-circuit | tool not executed; `after_tool` **is** invoked with the returned dict |
 | (d) mutating the request | changing `llm_request.model`, system instruction and temperature in `before_model` changes the real request; the model class is fixed before callbacks |
-| (e) round-trip | `LlmResponse` JSON round-trip is exact; real `usage_metadata` **pending the key** |
-| (f) rate-limit error text | **pending the key**; meanwhile the match is `429\|RESOURCE_EXHAUSTED\|quota` |
+| (e) round-trip | `LlmResponse` JSON round-trip is exact; real `usage_metadata` on `gemini-3.5-flash-lite` = (23 prompt, 2 candidate) tokens (2026-11-26) |
+| (f) rate-limit error text | not provoked on purpose (that would mean bursting calls past the limiter). The one real 429 seen (2026-11-27, embeddings, section 16.5) was `429 RESOURCE_EXHAUSTED` naming `embed_content_free_tier_requests`, limit 100/min; the match `429\|RESOURCE_EXHAUSTED\|quota` covers it |
 | (g) replay with a dummy key | works: zero API calls, identical final answer (status `diverged` in the spike only because the test relabelled the model name, which is part of the hash) |
 
 ---
@@ -1002,8 +1002,9 @@ judge call (saves judge quota).
 
 **Why a judge plus code plus human agreement, not string matching:** free-text answers have many correct phrasings
 (exact match fails); embedding similarity cannot tell "₹1,000" from "₹1,500"; humans do not scale. So: the judge for
-meaning, code for anything exact, and 20 human labels to quantify how far the judge can be trusted. **Cost:** judge
-bias and errors, and judge calls use quota.
+meaning, code for anything exact, and 20 independent labels to quantify how far the judge can be trusted (the guide
+says human labels; in this run they were drafted by Claude Code blind to the judge and approved by the human, see
+section 14). **Cost:** judge bias and errors, and judge calls use quota.
 
 ### 11.4 Summary metrics
 
@@ -1192,7 +1193,9 @@ On 2026-11-25, `pytest` collected **41 tests: 39 passed, 2 skipped** (the two in
 Desktop was not running, so Postgres was unreachable). `ruff check` was clean. `PROGRESS.md` records all 41 passing
 when the database was up on 2026-11-21. On 2026-11-26, two tests were added for the fixes in section 17 (stable,
 idempotent ids and the repeatability attempt cap) and one for transient server errors (section 16.4), bringing the
-total to **44 (42 offline, 2 integration)**; the 42 offline tests pass.
+total to **44 (42 offline, 2 integration)**; the 42 offline tests pass. On 2026-11-27/28 two more were added
+(embedding batches counted per text, section 16.5; riding out a judge outage, section 16.6): **46 tests (44 offline,
+2 integration), all passing on 2026-12-02** with the database up.
 
 - **Pipeline (offline):** a live run records all five agents; an action run reaches the backend.
 - **Replay and branch:** cached responses served in order with zero calls; a changed request hash emits a divergence;
@@ -1499,16 +1502,17 @@ open, and each says what to do about it.
    (14,400 tokens for Gemma). With growing context along the pipeline this is unlikely at current chunk sizes, but if it
    happens it appears as `crash`; the fix would be `include_contents="none"` for the writer and verifier, or fewer
    retrieved chunks.
-9. **Hybrid search may equal vector search** for long questions (section 6.4). The retrieval eval will show it.
+9. **Hybrid search may equal vector search** for long questions (section 6.4). Measured (n=25): recall@5 is 0.92 in
+   both modes; hybrid only improves the ranking (MRR 0.88 vs 0.86).
 10. **The embedding quota is a secondary limit.** Each unique search string costs one embedding call (900/day usable),
     and each ingest costs one request per chunk (124), not per batch (section 16.5).
     Repeated cases hit the cache, but agent-rephrased queries vary, especially between v1 and v2. Watch
     `quota_usage` for the embedding model during the first full day.
 11. **Live runs leave side effects.** Every eval run that files a ticket or claim inserts a row. Harmless (no test reads
     those tables), but the tables grow.
-12. **The README promises things that do not exist yet:** the live demo URL (Pages not enabled; `demo-data` holds only
-    an empty `labels.json`), the demo video, and `make demo` (it imports `data/exports/traces.jsonl.gz`, which does not
-    exist until the runs are done and exported).
+12. **README promises, status 2026-12-02:** `demo-data` (220 files, 8 showcase runs) and
+    `data/exports/traces.jsonl.gz` (206 runs) now exist, so `make demo` / `.\tasks.ps1 demo` work. The live demo URL
+    works only after GitHub Pages is enabled (human), and the demo video is not recorded yet.
 
 ---
 
@@ -1530,7 +1534,7 @@ open, and each says what to do about it.
 | `PROMPT_VERSION` | `v1` | `v1` baseline or `v2` hardened |
 | `FLIGHTREC_ROOT`, `UI_DIST` | unset | set in Docker: project root, built UI directory |
 
-Current machine state (2026-11-28, second laptop): key set; `AGENT_MODEL=gemini-3.5-flash-lite`,
+Machine state at the end of the runs (2026-12-02, second laptop): key set; `AGENT_MODEL=gemini-3.5-flash-lite`,
 `JUDGE_MODEL=gemini-3.1-flash-lite`, `EMBED_MODEL=gemini-embedding-001`, `SCALE_TIER=B_sprint` (written by the probe);
 port 5433.
 
@@ -1538,37 +1542,33 @@ port 5433.
 
 | File | Contents |
 |---|---|
-| `config/limits.yaml` | per-model rpm/tpm/rpd; today only the `fake-*` models; the probe adds real IDs |
+| `config/limits.yaml` | per-model rpm/tpm/rpd: the 5 real model IDs written by the probe (2026-11-26) plus the `fake-*` test models |
 | `config/scale.yaml` | the two tiers (case counts, chaos cases per fault, repeatability size) |
 | `config/pricing.yaml` | list prices (USD per 1M tokens), dated |
 | `data/facts.yaml` | every number in the corpus |
-| `data/corpus/` | generated documents (`.md`, `.pdf`, `.csv`), `src/` (PDF sources), `.factignore` (not created yet) |
-| `data/eval/` | `candidates.jsonl`, `cases.jsonl`, `rejected.jsonl`, `judge_labels.jsonl` (not created yet) |
-| `data/exports/` | JSON written by commands for the report; `traces.jsonl.gz` (not created yet) |
+| `data/corpus/` | generated documents (`.md`, `.pdf`, `.csv`), `src/` (PDF sources), `.factignore` (2 whitelisted true counts) |
+| `data/eval/` | `candidates.jsonl`, `cases.jsonl`, `rejected.jsonl`, `validation.json`, `judge_labels.jsonl` (20 labels, labeller recorded on each row) |
+| `data/exports/` | JSON written by commands for the report; `traces.jsonl.gz` (206 runs, 1.3 MB) |
 
 ---
 
-## 19. What remains, in order
+## 19. Run log (all steps done except the human ones in item 10)
 
-Everything below needs the API key except where noted. Times are estimates from the guide's quota math, not measured.
+| # | Step | Done | Notes |
+|---|---|---|---|
+| 1 | key in `.env`, Docker, DB | 2026-11-26 | host port 5433 |
+| 2 | `model_probe.py` | 2026-11-26 | Gemma 4 returned 503 on every attempt, so Plan B, `B_sprint` |
+| 3 | `spike.py` | 2026-11-26 | (e) usage (23, 2); (f) not provoked by design (section 8.10) |
+| 4 | seed, corpus, PDFs, `check-facts`, `ingest`, search gate | 2026-11-26/27 | 124 chunks, 12 documents, 0 fact issues; escalation document fixed by hand |
+| 5 | `gen_eval_cases.py`, `review-cases` | 2026-11-27 | 40 cases; gold answers verified automatically, selection approved by the human (section 11.2) |
+| 6 | smoke eval, `baseline-v1` | 2026-11-27 | 7.4 LLM calls per clean run (measured) |
+| 7 | `eval-retrieval` x2, `chaos-baseline-v1`, `hardened-v2`, `chaos-hardened-v2` | 2026-11-27 to 11-30 | unattended chain `scripts/run_chain.ps1`, paused at each daily quota |
+| 8 | both diffs, `repeatability`, `replay-check`, `label`, `judge-agreement` | 2026-11-30, 12-02 | labels drafted by Claude Code blind to the judge, approved by the human |
+| 9 | 8 showcase runs, `report`, `export-static`, `export-traces` | 2026-12-02 | showcase #1/#2 and #8 use the fallbacks explained in section 14 |
+| 10 | GitHub Pages, demo video, rotate the key | **human, open** | |
 
-1. Put the AI Studio key in `.env`; start Docker Desktop; `docker compose up -d db` (or `.\tasks.ps1 db-up`).
-2. `uv run python scripts/model_probe.py` → plan, models, tier, `limits.yaml`, `quota-log.md`.
-3. `uv run python scripts/spike.py` → fills spike (e) usage and (f) the real 429 text.
-4. `db-init`, `seed`, `gen_corpus.py`, `make_pdfs.py`, `check-facts` (**human fixes**), `ingest`,
-   `search "how many sick leaves"` (gate: `leave_policy` in the top 3).
-5. `gen_eval_cases.py`, then `review-cases` (**human**, about 1–1.5 h).
-6. Smoke eval (`eval --label smoke-1 --limit 3`), then `baseline-v1`; measure calls per run with `stats` and re-check the
-   quota math.
-7. `eval-retrieval` in both modes; `chaos-baseline-v1`; `PROMPT_VERSION=v2` `hardened-v2` and `chaos-hardened-v2`.
-8. `diff` both pairs; `repeatability` (after addressing item 1 of section 17); `replay-check --label baseline-v1`;
-   `label` (**human**, about 25 min) and `judge-agreement`.
-9. Mark the 8 showcase runs (including the injection branch); `report`, `export-static`, `export-traces`; commit.
-10. Enable GitHub Pages (**human**, 2 min); record the 3-minute demo video (**human**); rotate the API key.
-
-Estimated machine time: **Plan A about 2 days** (about 580 runs, roughly 4,000 Gemma calls throttled to 5–10 a minute
-for 10–15 hours of running, and about 500 judge calls against a 450/day cap, so at least one quota reset at 13:30 IST).
-**Plan B about 4–5 days** (about 1,900 agent calls at 450 a day).
+Measured machine time: 5 quota days (2026-11-26 to 11-30 Pacific) plus a short session on 2026-12-02; 1,757 agent
+calls and 216 judge calls in total (section 14, quota table). The estimate for Plan B was 4-5 days.
 
 ---
 

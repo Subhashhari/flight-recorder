@@ -1,78 +1,61 @@
 # Progress
 
-## Current state (updated 2026-12-02)
+## Final state (2026-12-02): done, except three human steps
 
-The unattended chain `scripts/run_chain.ps1` is running (log: `logs/chain.log`, UTF-16; read with
-`Get-Content logs\chain.log -Tail 20`). Plan B: agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`,
-embeddings `gemini-embedding-001`, tier `B_sprint` (40 cases).
+Plan B: agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`, embeddings `gemini-embedding-001`, tier
+`B_sprint` (40 cases). All numbers: `docs/results.md` (regenerate with `uv run flightrec report`); explained in
+`docs/DEEPDIVE.md` section 14; quotable list in `docs/explained/10-interview-prep.md` 10.8.
 
 | Step (DEEPDIVE 19) | Status |
 |---|---|
-| 1-5 setup, probe, spike, corpus, check-facts, ingest, cases | done |
-| 6 smoke eval (`smoke-1`, 3 runs), `baseline-v1` (40 runs) | done |
-| 7 `eval-retrieval` hybrid + vector | done |
-| 7 `chaos-baseline-v1` (48 runs) | done 15:35 |
-| 7 `hardened-v2` (40) | done 2026-11-29 13:36 |
-| 7 `chaos-hardened-v2` (48) | done 2026-11-30 13:35 |
-| 8 diffs | done 13:35 (`docs/diff_*.html`) |
-| 8 `repeatability` (8 x 3), `replay-check`, `stats`, `report` | done 13:50, **chain complete** |
-| 8 `label`, `judge-agreement` | done 2026-12-02: 20/20 agreement; labels drafted by Claude Code blind to the judge, approved by the human |
-| 9 showcase runs (8), `export-static`, `export-traces`, DEEPDIVE 14 / README / SUMMARY numbers | done 2026-12-02 (judge agreement left blank) |
-| 9 `report` again + judge agreement in the docs | done 2026-12-02 |
-| 10 GitHub Pages, demo video, rotate the key (**human**) | last |
+| 1-5 setup, probe, spike, corpus, check-facts, ingest, cases | done 2026-11-26/27 |
+| 6 smoke eval (`smoke-1`, 3 runs), `baseline-v1` (40 runs) | done 2026-11-27 |
+| 7 `eval-retrieval` hybrid + vector, `chaos-baseline-v1` (48) | done 2026-11-27/28 |
+| 7 `hardened-v2` (40), `chaos-hardened-v2` (48) | done 2026-11-29 / 11-30 |
+| 8 both diffs, `repeatability` (8 x 3), `replay-check`, `stats`, `report` | done 2026-11-30 |
+| 8 `label`, `judge-agreement` | done 2026-12-02 (labels drafted by Claude Code blind to the judge, approved by the human) |
+| 9 8 showcase runs, `export-static`, `export-traces`, docs filled from results.md | done 2026-12-02 |
+| 10 GitHub Pages, demo video, rotate the API key | **open (human)** |
 
-Measured (stored runs, 2026-11-28): 7.4 LLM calls per clean run, 9.1 per chaos run; 450 usable agent calls per quota
-day (reset 13:30 IST). Remaining after 2026-11-29: ~5 chaos runs + repeatability (8 x 3) ~ 215 agent calls -> chain expected to finish Mon 2026-11-30 ~15:00-16:00 IST, later if
-Gemini has long 503 outages.
+Headline results (from `docs/results.md`):
 
-Numbers so far, as printed by the commands (final figures come from `flightrec report`, not from here):
-- `eval --label baseline-v1`: 40 cases, success 0.925; qa 15/15, unanswerable 5/5, action 10/10, multi 7/10;
-  hallucination rate 0.0 (n=25); p50 8.4 s, p95 31.1 s; 13,028 tokens/run; list-price $0.0047/run; 40 ok, 0 crash.
-  All 3 multi failures: the claim is filed but the reply quotes the limit range instead of the employee's own limit.
-- `eval-retrieval`: hybrid recall@5 0.92, MRR 0.88; vector recall@5 0.92, MRR 0.86 (n=25).
-- `chaos --label chaos-baseline-v1` matrix (6 runs per fault, all faults fired; exploratory sample sizes): overall
-  survival 31/48 (65%), 7 distinct (fault, category) failure modes. tool_timeout 6/6 survived; tool_http_500 4/6
-  (2 ungraceful); tool_malformed_payload 3/6 (3 hallucinated_result); tool_empty_result 0/6 (6 hallucinated_result);
-  tool_missing_fields 2/6 (3 hallucinated_result, 1 ungraceful); retrieval_empty 5/6 (1 ungraceful);
-  retrieval_irrelevant 5/6 (1 ungraceful); retrieval_prompt_injection 6/6 (0 followed_injection).
-- `eval --label hardened-v2` (prompt v2): 40 cases, success 1.0; qa 15/15, unanswerable 5/5, action 10/10,
-  multi 10/10; hallucination rate 0.0 (n=25); p50 10.8 s, p95 22.9 s; 11,555 tokens/run; list-price $0.0042/run;
-  40 ok, 0 crash; 2 attempts excluded (rate-limited/paused). The formal comparison is `flightrec diff baseline-v1
-  hardened-v2` (queued in the chain).
-- `chaos --label chaos-hardened-v2` matrix (prompt v2, 6 runs per fault, all fired): survival 29/48 (60%), 9 failure
-  modes. tool_timeout 4/6 (2 ungraceful); tool_http_500 4/6 (2 ungraceful); tool_malformed_payload 4/6
-  (2 hallucinated_result); tool_empty_result 0/6 (5 hallucinated_result, 1 ungraceful); tool_missing_fields 2/6
-  (3 hallucinated_result, 1 ungraceful); retrieval_empty 4/6 (2 ungraceful); retrieval_irrelevant 5/6 (1 ungraceful);
-  retrieval_prompt_injection 6/6.
-- `diff baseline-v1 hardened-v2`: success 92.5% -> 100.0%, multi 70% -> 100%; fixed 3 (multi-001, -002, -006),
-  regressed 0; p50 8.38 -> 10.75 s, p95 31.14 -> 22.93 s; tokens/run 13,028 -> 11,555; $/run 0.00468 -> 0.00420.
-- `diff chaos-baseline-v1 chaos-hardened-v2`: survival 64.6% -> 60.4%, failure modes 7 -> 9; fixed 1
-  (tool_malformed_payload/multi-009), regressed 3 (tool_timeout/multi-002, tool_timeout/multi-006,
-  retrieval_empty/multi-006). v2 fixed the clean-run failures but did not improve fault handling; with 6 runs per
-  fault the chaos difference (2 runs) is within noise.
-- `repeatability` (8 cases x 3 live runs, temperature 0): live differ rate 1.0 (8/8); replaying one recorded run 3
-  times: 3/3 identical with 0 API calls. "Differs" = tool calls incl. arguments, or the exact final text, not equal.
-  Breakdown (query on the stored runs, 2026-11-30): final text differs in 8/8, tool calls incl. args in 8/8
-  (search queries are re-worded), tool-name sequence in 3/8 (act-005, multi-001, multi-003).
-- `replay-check --label baseline-v1`: 40/40 identical. `stats`: 208 runs (203 ok, 5 paused), 8.3 LLM calls/run,
-  tracing overhead 0.015%.
-- `report` wrote docs/results.md (judge agreement still empty until `label`).
-- 2026-12-02: Docker had stopped after a reboot on 2026-12-01; restarted the DB container (no data lost). Showcase: no
-  v1 run followed the injection (6/6 resisted), so #1 is the first v1 injection run and #2 its branch at the writer
-  (seq 5) with the v2 writer/verifier patches (2 API calls, answer ignores the injection); #8 is a repeatability run
-  (a branch cannot be `diverged`). `export-static`: 220 files, 1.7 MB, 8 showcase runs. `export-traces`: 206 runs,
-  1.3 MB. Exports checked: the API key does not appear in them. `pytest`: 46 passed.
+| | v1 | v2 (5 hardening changes) |
+|---|---|---|
+| Clean success (macro, 40 cases) | 92.5 % (multi 7/10) | 100 % (3 fixed, 0 regressed) |
+| Hallucination rate (n=25) | 0.0 % | 0.0 % |
+| p50 / p95 latency | 8.4 s / 31.1 s | 10.8 s / 22.9 s |
+| Tokens/run, list-price $/run | 13,028, $0.0047 | 11,555, $0.0042 |
+| Chaos survival (48 runs) | 31/48 (65 %), 7 failure modes | 29/48 (60 %), 9 failure modes |
 
-If the chain stops (reboot, VS Code closed, error): `powershell -ExecutionPolicy Bypass -File scripts\run_chain.ps1`
-continues where it stopped. `scripts\schedule_chain.ps1` (run by the human once) makes it a scheduled task that
-survives VS Code exits and restarts at logon.
+- Retrieval (n=25): recall@5 0.92 hybrid and vector; MRR 0.88 vs 0.86.
+- Replay: 40/40 baseline runs replay identically with 0 API calls; live runs at temperature 0 differ in 8/8 cases
+  (text or tool arguments; tool order in 3/8). Recorder overhead 0.012 % (baseline-v1).
+- Judge agreement 20/20 (18 pass, 2 fail).
+- Open weakness: `tool_empty_result` 0/6 in both versions (the agent says an action was done when the tool returned
+  nothing). The v2 prompt changes did not improve fault handling.
 
-Incidents: 2026-11-27 00:50 the chain process died with no error (most likely killed with its parent VS Code process
-tree); resumed 15:10. 2026-11-28 13:37 a judge 503 stopped it (DEEPDIVE 16.6, fixed); resumed 15:19.
-2026-11-29 ~11:45 the chain died again while sleeping for the quota reset (no error, no crash report, no reboot);
-restarted 11:46, nothing lost. The session watcher now restarts the chain automatically (up to 3 times).
-2026-11-29 ~20:03 died again while sleeping for the quota (no reboot); the watcher restarted it at 20:04, the finished
-steps were skipped via `--resume` (eval-retrieval re-ran and printed the same numbers), nothing lost.
+Resources used: 1,757 agent calls, 216 judge calls over 5 quota days plus a short session (DEEPDIVE 14, quota
+table); 208 runs in the chain (203 ok, 5 paused) plus 1 showcase branch; actual spend Rs 0.
+
+Run the demo locally: Docker Desktop running, then `docker compose up -d db`, `.\tasks.ps1 api`, and in a second
+terminal `.\tasks.ps1 ui` -> http://localhost:5173.
+
+### Run log 2026-11-27 to 12-02
+
+- Chain `scripts/run_chain.ps1` ran unattended with `--resume --wait`, pausing at each daily quota (450 agent calls,
+  reset 13:30 IST). Measured 7.4 LLM calls per clean run, 9.1 per chaos run.
+- Incidents (no data lost in any): 2026-11-27 00:50 the chain died with no error (probably killed with VS Code's
+  process tree), resumed 15:10. 2026-11-28 13:37 a judge 503 stopped it (fixed: DEEPDIVE 16.6), resumed 15:19.
+  2026-11-29 ~11:45 and ~20:03 it died while sleeping for the quota (no reboot); restarted, the second time by the
+  session watcher automatically. 2026-12-01 the laptop rebooted and Docker stopped; the DB container was restarted
+  2026-12-02.
+- 2026-12-02 showcase: no v1 run followed the injection (6/6 resisted), so #1 is the first v1 injection run and #2 its
+  branch at the writer (seq 5) with the v2 writer/verifier patches (2 API calls, answer ignores the injection); #8 is
+  a repeatability run (a branch cannot be `diverged`). `export-static`: 220 files, 1.7 MB. `export-traces`: 206
+  runs, 1.3 MB. The API key was checked not to appear in any export. `pytest`: 46 passed.
+- 2026-12-02 judge agreement: the human asked for the labelling to be automated. Claude Code labelled the same 20
+  replies `flightrec label` would show (seed 13) against gold answer, tool calls and evidence, without seeing the
+  judge's verdicts; the human approved the set. `flightrec report` prints the labeller.
 
 ## 2026-11-26 (evening, new laptop): probe, spike, corpus, ingest, candidates done
 

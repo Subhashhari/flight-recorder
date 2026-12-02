@@ -98,8 +98,9 @@ How do you know if an answer like "You get ten sick days a year, and I've filed 
 string matching fails (there are many correct phrasings). Options are human grading (accurate, slow, expensive) or
 using **another LLM as a judge**: give it the question, a gold (reference) answer, the evidence and the reply, and ask
 structured yes/no questions ("Is it correct? Is every claim supported by the evidence?"). This is standard practice.
-Because a judge can itself be wrong, we measure **judge agreement**: a human labels 20 replies, and we report how often
-the judge agrees.
+Because a judge can itself be wrong, we measure **judge agreement**: 20 replies get independent reference labels, and
+we report how often the judge agrees. (In this run the labels were drafted by a second model, Claude, without seeing
+the judge's verdicts, and approved by the author; the judge agreed on 20/20.)
 
 Some things should *not* be judged by an LLM because code can check them exactly. "Did the agent call
 `submit_expense_claim` with category `meals` and amount 900?" is checked **programmatically**.

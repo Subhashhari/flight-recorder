@@ -2,9 +2,9 @@
 
 ## 10.1 Ground rules for talking about this project
 
-1. **State the status precisely.** "All the tooling is built and tested; the evaluation runs on the real model are
-   [in progress / done, here are the numbers]." Before the runs exist, do not quote any result. After they exist, every
-   number must match `docs/results.md`, with its denominator ("on a 40-case eval set").
+1. **State the status precisely.** "All the tooling is built and tested, and the evaluation runs on the real model are
+   done (2026-11-27 to 12-02)." Every number must match `docs/results.md`, with its denominator ("on a 40-case eval
+   set"). Section 10.8 has them.
 2. **Be honest about how it was built.** If it was built with an AI coding assistant from a written specification,
    say so plainly when asked: "I wrote the specification and design constraints, used an AI coding agent to implement
    it, and verified, debugged and own every part." Interviewers increasingly expect this; what they test is whether
@@ -149,7 +149,8 @@ deployed as a static demo on GitHub Pages, plus Docker and CI.
 
 ### Evaluation and statistics
 41. **How do you score free-text answers?** An LLM judge with a JSON schema for meaning; code for exact things (tool
-    calls); 20 human labels to measure judge agreement.
+    calls); 20 independent reference labels to measure judge agreement (drafted by a second model blind to the judge,
+    approved by me; 20/20 agreement, but only 2 of the 20 were failures).
 42. **Why not exact match or embedding similarity?** Many correct phrasings; similarity cannot distinguish ₹1,000 from
     ₹1,500.
 43. **What are the four categories and their success rules?** Chapter 5.3.
@@ -236,20 +237,24 @@ deployed as a static demo on GitHub Pages, plus Docker and CI.
    defence than prompt wording.
 6. Bigger eval set with confidence intervals; a second judge model.
 
-## 10.8 Numbers to fill in after the runs (copy from `docs/results.md`)
+## 10.8 Numbers to quote (from `docs/results.md`, 2026-12-02)
 
 | Claim | Where it comes from | Value |
 |---|---|---|
-| Eval size, corpus size | `flightrec stats` | ___ cases, ___ chunks / 12 documents |
-| Task success v1 → v2 | Clean eval table | ___ % → ___ % |
-| Hallucination rate v1 → v2 | Clean eval table | ___ % → ___ % |
-| recall@5, MRR hybrid vs vector | Retrieval table | ___ / ___ vs ___ / ___ |
-| Chaos survival v1 → v2 | Chaos tables | ___ % → ___ % (exploratory) |
-| Failure modes found | `failure_modes` in the v1 chaos matrix | ___ |
-| p50 / p95 latency, tokens/run, list-price $/run | Clean eval table | ___ |
-| Tracing overhead | Reproducibility table | ___ % |
-| Live runs differing at temperature 0; replay identical | Reproducibility table | ___ % of ___ cases; 100 % |
-| Judge agreement | Judge agreement table | ___ % on 20 labels |
+| Eval size, corpus size | `flightrec stats` | 40 cases, 124 chunks / 12 documents |
+| Task success v1 → v2 | Clean eval table | 92.5 % → 100 % (3 fixed, 0 regressed) |
+| Hallucination rate v1 → v2 | Clean eval table | 0.0 % → 0.0 % (n=25) |
+| recall@5, MRR hybrid vs vector | Retrieval table | 0.92 / 0.88 vs 0.92 / 0.86 (n=25) |
+| Chaos survival v1 → v2 | Chaos tables | 65 % → 60 % (31/48 → 29/48, exploratory; v2 did **not** improve fault handling) |
+| Failure modes found | `failure_modes` in the v1 chaos matrix | 7 (9 in v2) |
+| p50 / p95 latency, tokens/run, list-price $/run | Clean eval table | v1 8.4 s / 31.1 s, 13,028, $0.0047; v2 10.8 s / 22.9 s, 11,555, $0.0042 |
+| Tracing overhead | `flightrec stats --label baseline-v1` | 0.012 % of run time |
+| Live runs differing at temperature 0; replay identical | Reproducibility table | 100 % of 8 cases (final text or tool arguments; tool order in 3/8); replay 40/40 and 3/3 |
+| Judge agreement | Judge agreement table | 100 % on 20 labels (18 pass / 2 fail; labels drafted by Claude, approved by me) |
+
+How to say the chaos result: "The hardening fixed every clean failure, but fault survival did not improve. The
+biggest open weakness is empty tool results: the agent says the action was done (0/6 in both versions). The next fix
+belongs in code, not prompts: check the tool response before the writer may claim success."
 
 ## 10.9 Never claim
 - Any number not in `docs/results.md`.

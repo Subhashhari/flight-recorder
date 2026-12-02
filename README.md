@@ -4,8 +4,10 @@
 deterministically, branches them at any step, injects faults to find failure modes, and diffs behaviour across prompt
 or model changes.**
 
-- **Live demo (static, read-only):** https://subhashhari.github.io/flight-recorder/
-- **Demo video:** _coming soon_
+- **Live demo (static, read-only):** https://subhashhari.github.io/flight-recorder/ (live once GitHub Pages is enabled;
+  until then run the same UI locally, see "Run it in 5 commands")
+- **Demo video:** _not recorded yet_
+- **Status (2026-12-02):** done. All runs finished; 8 showcase runs and a trace archive of 206 runs are committed.
 - **Results:** [`docs/results.md`](docs/results.md) (every number there is produced by a command shown next to it)
 - **New to agents, RAG or evals?** [`docs/explained/`](docs/explained/README.md) explains the whole project from zero:
   motivation, architecture, how replay works, chaos, evaluation, every design decision and its alternatives, the

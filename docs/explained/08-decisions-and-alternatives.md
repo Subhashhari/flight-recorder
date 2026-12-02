@@ -178,7 +178,8 @@ your own choice is the strongest signal of understanding.
 - **Alternatives:** exact or fuzzy string match; embedding similarity to the gold answer; humans grade everything.
 - **Why:** free-text answers have many correct phrasings (string match fails); embedding similarity cannot tell
   "₹1,000" from "₹1,500"; humans do not scale. So: the judge for meaning, code for anything exact (tool calls, canary
-  string, E1001 ticket), and 20 human labels to quantify trust in the judge.
+  string, E1001 ticket), and 20 independent labels to quantify trust in the judge (drafted by Claude blind to the
+  judge, approved by the author).
 - **Cost:** judge bias and errors; judge calls use quota.
 
 ### E2. Templated action and multi cases
