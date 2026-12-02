@@ -42,6 +42,9 @@ terminal `.\tasks.ps1 ui` -> http://localhost:5173.
 
 ### Run log 2026-11-27 to 12-02
 
+- 2026-12-02 cleanup: untracked the TypeScript build cache `ui/tsconfig.tsbuildinfo` (now ignored). CI-equivalent
+  checks run locally: `ruff check src tests` clean, `pytest` 46 passed, `docker build` OK, `npm run build` (static) OK.
+
 - Chain `scripts/run_chain.ps1` ran unattended with `--resume --wait`, pausing at each daily quota (450 agent calls,
   reset 13:30 IST). Measured 7.4 LLM calls per clean run, 9.1 per chaos run.
 - Incidents (no data lost in any): 2026-11-27 00:50 the chain died with no error (probably killed with VS Code's

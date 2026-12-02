@@ -1162,7 +1162,9 @@ or ship for three pages; the styles support light and dark themes.
 - The probe edits `.env` values in place and never prints the file.
 - `GEMINI.md` holds the rules the guide gave the coding agent: follow the guide, update `PROGRESS.md` after every phase,
   never print or commit the key, never `git push`, never invent results, route every model call through the limiter,
-  never change models or limits once chosen, stop at each gate.
+  never change models or limits once chosen, stop at each gate. From 2026-11-26 the runs were driven by Claude Code
+  under the human's own rules (same key, limiter and honesty rules; commits pushed to `origin main` at each step), so
+  "never `git push`" no longer applies.
 - The guide also planned the coding agent (Gemini CLI) to log in with Google OAuth rather than the project key, because
   its free quota is separate, so the agent's own requests never consume the project's quota.
 - The guide's checklist ends with deleting and recreating the API key, because a key was pasted into a chat during

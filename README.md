@@ -110,8 +110,12 @@ uv run flightrec report              # regenerates docs/results.md
 uv run flightrec export-static && uv run flightrec export-traces
 ```
 
+On Windows, `scripts/run_chain.ps1` runs the eval/chaos/diff/repeatability steps above unattended in one go (each step
+resumes from the database; log in `logs/chain.log`). On macOS/Linux, run the `make` lines with `caffeinate -i` (macOS)
+or inside `tmux` so they survive the multi-day quota waits.
+
 All CLI commands: `uv run flightrec --help`. Tests: `make test` (offline; no network, no DB) and
-`uv run pytest -m integration` (needs the Docker DB, still no API key).
+`uv run pytest -m integration` (needs the Docker DB, still no API key). 46 tests: 44 offline, 2 integration.
 
 ## What I built vs existing tools (Langfuse, LangSmith)
 
