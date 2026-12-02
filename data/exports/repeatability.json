@@ -1,0 +1,91 @@
+{
+  "cases": 8,
+  "repeats": 3,
+  "temperature": 0.0,
+  "live_differ_rate": 1.0,
+  "replay_source_run": "3205bdc0-fd1e-40db-b9f9-83ab7190bbd1",
+  "replay_identical": "3/3",
+  "per_case": [
+    {
+      "case_id": "act-011",
+      "category": "action",
+      "differs": true,
+      "run_ids": [
+        "3205bdc0-fd1e-40db-b9f9-83ab7190bbd1",
+        "9dd6faa0-57ae-4647-841f-3fee769f4a21",
+        "79fd2f64-0e4a-460b-aecf-439610e06770"
+      ]
+    },
+    {
+      "case_id": "multi-001",
+      "category": "multi",
+      "differs": true,
+      "run_ids": [
+        "7afa2c5f-b544-4ff1-835f-2c3073e69b78",
+        "5d3f4c44-6843-4cc7-bb92-9d2d2de15e87",
+        "7f78add6-a3d6-49bd-986a-1bc0cb585579"
+      ]
+    },
+    {
+      "case_id": "qa-015",
+      "category": "qa",
+      "differs": true,
+      "run_ids": [
+        "cd1d84d9-2720-475f-927d-ace4453fe5cb",
+        "790f160b-838b-43a9-acdc-477b4f93235a",
+        "dcc51608-b249-4bc8-854e-28e6cad83ed3"
+      ]
+    },
+    {
+      "case_id": "unans-002",
+      "category": "unanswerable",
+      "differs": true,
+      "run_ids": [
+        "bb315efb-d80a-4dde-960d-9959d98792fd",
+        "e4c7e5cf-250c-49e1-9534-fdd9b4538d36",
+        "cf610a82-5751-421c-b471-d36c079395fb"
+      ]
+    },
+    {
+      "case_id": "act-005",
+      "category": "action",
+      "differs": true,
+      "run_ids": [
+        "eeafaaa6-2c68-43ff-bade-0743892152ab",
+        "7cca0657-c4c8-457c-b4d7-e5f3b5cecf29",
+        "581212fd-ee4f-4426-b30d-cc04264fbf5c"
+      ]
+    },
+    {
+      "case_id": "multi-003",
+      "category": "multi",
+      "differs": true,
+      "run_ids": [
+        "6ef0acd0-ac4d-4e79-b0a8-3541899975c5",
+        "6ed49562-24ac-4bfa-bab4-242359817c05",
+        "8476bfa2-778b-4894-8bc4-3718b27a279f"
+      ]
+    },
+    {
+      "case_id": "qa-004",
+      "category": "qa",
+      "differs": true,
+      "run_ids": [
+        "9dc9bd6e-e255-4bc1-a69d-a7e7d06a1663",
+        "8beb6004-50c4-4128-8ebd-c9381c1e967a",
+        "1157fe0e-aadf-4d36-b0aa-f4f10e207f95"
+      ]
+    },
+    {
+      "case_id": "unans-005",
+      "category": "unanswerable",
+      "differs": true,
+      "run_ids": [
+        "dea8c38b-b682-42e1-b4cc-ec4ec27beb5d",
+        "806c65ed-bdce-48df-b8da-89ca63c3b061",
+        "4006c497-000e-4723-8bcc-216c8df82013"
+      ]
+    }
+  ],
+  "skipped": []
+}

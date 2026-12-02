@@ -1,0 +1,225 @@
+{
+  "mode": "hybrid",
+  "n": 25,
+  "embed_model": "gemini-embedding-001",
+  "recall_at_5": 0.92,
+  "mrr": 0.88,
+  "date": "2026-11-29",
+  "rows": [
+    {
+      "case_id": "multi-001",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "expense_policy",
+        "expense_limits"
+      ]
+    },
+    {
+      "case_id": "multi-002",
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "docs": [
+        "expense_limits"
+      ]
+    },
+    {
+      "case_id": "multi-003",
+      "recall_at_5": 1.0,
+      "mrr": 0.5,
+      "docs": [
+        "expense_limits",
+        "expense_policy"
+      ]
+    },
+    {
+      "case_id": "multi-004",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "leave_policy"
+      ]
+    },
+    {
+      "case_id": "multi-005",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "it_security",
+        "support_escalation"
+      ]
+    },
+    {
+      "case_id": "multi-006",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "expense_policy",
+        "expense_limits"
+      ]
+    },
+    {
+      "case_id": "multi-007",
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "docs": [
+        "expense_limits"
+      ]
+    },
+    {
+      "case_id": "multi-008",
+      "recall_at_5": 1.0,
+      "mrr": 0.5,
+      "docs": [
+        "expense_limits",
+        "expense_policy"
+      ]
+    },
+    {
+      "case_id": "multi-009",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "leave_policy"
+      ]
+    },
+    {
+      "case_id": "multi-010",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "it_security",
+        "support_escalation"
+      ]
+    },
+    {
+      "case_id": "qa-001",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "leave_policy"
+      ]
+    },
+    {
+      "case_id": "qa-002",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "leave_policy"
+      ]
+    },
+    {
+      "case_id": "qa-003",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "remote_work"
+      ]
+    },
+    {
+      "case_id": "qa-004",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "remote_work"
+      ]
+    },
+    {
+      "case_id": "qa-006",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "it_security",
+        "device_policy",
+        "support_escalation"
+      ]
+    },
+    {
+      "case_id": "qa-007",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "device_policy"
+      ]
+    },
+    {
+      "case_id": "qa-009",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "onboarding"
+      ]
+    },
+    {
+      "case_id": "qa-011",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "data_handling",
+        "onboarding"
+      ]
+    },
+    {
+      "case_id": "qa-013",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "support_escalation"
+      ]
+    },
+    {
+      "case_id": "qa-015",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "expense_policy",
+        "expense_limits",
+        "travel_policy"
+      ]
+    },
+    {
+      "case_id": "qa-017",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "travel_policy"
+      ]
+    },
+    {
+      "case_id": "qa-019",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "code_of_conduct",
+        "it_security",
+        "device_policy"
+      ]
+    },
+    {
+      "case_id": "qa-020",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "code_of_conduct",
+        "expense_limits",
+        "expense_policy"
+      ]
+    },
+    {
+      "case_id": "qa-021",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "holidays_2027"
+      ]
+    },
+    {
+      "case_id": "qa-022",
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "docs": [
+        "holidays_2027"
+      ]
+    }
+  ]
+}
