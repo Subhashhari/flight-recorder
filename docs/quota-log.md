@@ -84,4 +84,23 @@ Console quotas (AI Studio rate-limit page, read 2026-11-18):
 
 ## Per-day calls
 
-Dump with `uv run python scripts/quota_dump.py` (reads the `quota_usage` table).
+From the `quota_usage` table (calls counted by the limiter before each request; retries count).
+
+| Day (Pacific) | Model | Calls |
+|---|---|---|
+| 2026-11-26 | gemini-3.1-flash-lite | 40 |
+| 2026-11-26 | gemini-3.5-flash-lite | 156 |
+| 2026-11-26 | gemini-embedding-001 | 556 |
+| 2026-11-27 | gemini-3.1-flash-lite | 58 |
+| 2026-11-27 | gemini-3.5-flash-lite | 450 |
+| 2026-11-27 | gemini-embedding-001 | 106 |
+| 2026-11-28 | gemini-3.1-flash-lite | 63 |
+| 2026-11-28 | gemini-3.5-flash-lite | 450 |
+| 2026-11-28 | gemini-embedding-001 | 69 |
+| 2026-11-29 | gemini-3.1-flash-lite | 50 |
+| 2026-11-29 | gemini-3.5-flash-lite | 450 |
+| 2026-11-29 | gemini-embedding-001 | 66 |
+| 2026-11-30 | gemini-3.1-flash-lite | 5 |
+| 2026-11-30 | gemini-3.5-flash-lite | 249 |
+| 2026-11-30 | gemini-embedding-001 | 25 |
+| 2026-12-02 | gemini-3.5-flash-lite | 2 |

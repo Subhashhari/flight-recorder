@@ -4,8 +4,9 @@
 with zero API calls, branches a run at any step with a changed model or prompt, injects faults to find failure modes,
 and compares versions before a change ships. Built on the Gemini API free tier for ₹0.
 
-**Repo:** github.com/Subhashhari/flight-recorder · **Status (2026-11-25):** all code built and tested offline; the evaluation runs
-that need the API key have not run yet, so no result numbers exist.
+**Repo:** github.com/Subhashhari/flight-recorder · **Status (2026-12-02):** all evaluation, chaos, repeatability and
+replay runs done (Plan B: Gemini 3.5 Flash Lite agent, Gemini 3.1 Flash Lite judge, 40 cases); results in
+`docs/results.md`. Only the judge-agreement number is still pending (needs 20 human labels).
 
 ## Problem
 
@@ -71,21 +72,23 @@ Vite + recharts · Docker / Docker Compose · GitHub Actions (CI + Pages) · uv 
 
 - 5 agents, 4 tools, 12 policy documents, 40 synthetic employees, 8 fault types, 24 CLI commands, 3 UI pages
 - Rate limiter covering requests/minute, tokens/minute and requests/day, with pause and resume across quota days
-- 44 automated tests: 42 run offline through the real ADK framework with a scripted fake model, and 2 are database
+- 46 automated tests: 44 run offline through the real ADK framework with a scripted fake model, and 2 are database
   integration tests. CI runs lint, the offline tests and a Docker build on every push.
 - Total spend: ₹0 (Gemini API free tier)
 
-## Resume bullets (fill each placeholder only from `docs/results.md` after the runs)
+## Resume bullets (numbers from `docs/results.md`, commit 800ad49, and `flightrec stats --label baseline-v1`)
 
 1. Built a tracing and deterministic replay/branching toolkit for a 5-agent LLM pipeline (Google ADK, Gemini API).
-   Recorder overhead was **[X %]** of run time. Live temperature-0 runs differed in **[Y %]** of **[N]** cases, while
-   replay reproduced **100 %** with zero API calls.
-2. Designed a fault-injection suite (**8** fault types, **[R]** runs) with an automated failure taxonomy and found
-   **[M]** failure modes. Five targeted hardening changes raised survival from **[A %]** to **[B %]** (exploratory,
-   small samples).
-3. Built an **[N]**-case evaluation harness: an LLM judge with **[Z %]** agreement with **20** human labels, retrieval
-   recall@5 and MRR, groundedness, tool-call accuracy, p50/p95 latency and cost. Hybrid retrieval changed recall@5 from
-   **[P]** to **[Q]**.
+   Recorder overhead was **0.012 %** of run time. Live temperature-0 runs differed in **100 %** of **8** cases (3 runs
+   each), while replay reproduced **40/40** recorded runs identically with zero API calls.
+2. Designed a fault-injection suite (**8** fault types, **96** runs) with an automated failure taxonomy and found
+   **7** distinct failure modes in the baseline, the largest being agents reporting actions as done when a tool
+   returned an empty result (0/6 survived). Five targeted hardening changes raised clean-eval success from **92.5 %**
+   to **100 %** (40 cases, 3 fixed, 0 regressed) but did not improve fault survival (**65 %** → **60 %**, 48 runs
+   each, within noise).
+3. Built a **40**-case evaluation harness: an LLM judge with **[Z %, pending the human labels]** agreement with
+   **20** human labels, retrieval recall@5 and MRR, groundedness, tool-call accuracy, p50/p95 latency and cost.
+   Hybrid retrieval matched vector search on recall@5 (**0.92**) and raised MRR from **0.86** to **0.88** (n=25).
 4. Engineered a quota-aware, resumable job runner (requests/minute, tokens/minute and requests/day limits) for
    free-tier APIs. Dockerized it, with GitHub Actions CI and a static React demo on GitHub Pages.
 
@@ -93,8 +96,9 @@ Vite + recharts · Docker / Docker Compose · GitHub Actions (CI + Pages) · uv 
 Actions | GitHub · Demo
 
 **Wording rules:** say "Gemini API" (add "Gemma 4" if it is the agent), never "Vertex AI" or "deployed on GCP"; say the
-data is synthetic; say "list-price-equivalent" cost; state sample sizes. Bullet 1's "[Y %]" can be quoted as
-measured: the random ticket/claim ID issue was fixed on 2026-11-26 (`docs/DEEPDIVE.md` §17, item 1).
+data is synthetic; say "list-price-equivalent" cost; state sample sizes. Bullet 1's "100 %" counts
+a run as different if its final text or any tool argument changes; the sequence of tools called differed in 3 of 8
+cases (`docs/DEEPDIVE.md` §14). The random ticket/claim ID issue was fixed before these runs (§17, item 1).
 
 **One-line pitch:** "Agents fail in ways that are hard to reproduce, so I built a flight recorder: it records runs,
 replays them deterministically, injects faults to find weaknesses before a customer does, and diffs behaviour across

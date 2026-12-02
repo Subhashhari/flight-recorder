@@ -1,6 +1,6 @@
 # Progress
 
-## Current state (updated 2026-11-30 14:05 IST)
+## Current state (updated 2026-12-02)
 
 The unattended chain `scripts/run_chain.ps1` is running (log: `logs/chain.log`, UTF-16; read with
 `Get-Content logs\chain.log -Tail 20`). Plan B: agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`,
@@ -17,7 +17,8 @@ embeddings `gemini-embedding-001`, tier `B_sprint` (40 cases).
 | 8 diffs | done 13:35 (`docs/diff_*.html`) |
 | 8 `repeatability` (8 x 3), `replay-check`, `stats`, `report` | done 13:50, **chain complete** |
 | 8 `label` (**human**, ~25 min), `judge-agreement` | **next: waiting for the human** |
-| 9 showcase runs, `report`, `export-static`, `export-traces`, README/SUMMARY numbers | after `label` |
+| 9 showcase runs (8), `export-static`, `export-traces`, DEEPDIVE 14 / README / SUMMARY numbers | done 2026-12-02 (judge agreement left blank) |
+| 9 `report` again + fill judge agreement | after `label` |
 | 10 GitHub Pages, demo video, rotate the key (**human**) | last |
 
 Measured (stored runs, 2026-11-28): 7.4 LLM calls per clean run, 9.1 per chaos run; 450 usable agent calls per quota
@@ -56,6 +57,11 @@ Numbers so far, as printed by the commands (final figures come from `flightrec r
 - `replay-check --label baseline-v1`: 40/40 identical. `stats`: 208 runs (203 ok, 5 paused), 8.3 LLM calls/run,
   tracing overhead 0.015%.
 - `report` wrote docs/results.md (judge agreement still empty until `label`).
+- 2026-12-02: Docker had stopped after a reboot on 2026-12-01; restarted the DB container (no data lost). Showcase: no
+  v1 run followed the injection (6/6 resisted), so #1 is the first v1 injection run and #2 its branch at the writer
+  (seq 5) with the v2 writer/verifier patches (2 API calls, answer ignores the injection); #8 is a repeatability run
+  (a branch cannot be `diverged`). `export-static`: 220 files, 1.7 MB, 8 showcase runs. `export-traces`: 206 runs,
+  1.3 MB. Exports checked: the API key does not appear in them. `pytest`: 46 passed.
 
 If the chain stops (reboot, VS Code closed, error): `powershell -ExecutionPolicy Bypass -File scripts\run_chain.ps1`
 continues where it stopped. `scripts\schedule_chain.ps1` (run by the human once) makes it a scheduled task that

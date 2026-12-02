@@ -31,8 +31,23 @@ four mock back-office tools (employee lookup, leave balance, IT tickets, expense
 
 ## Results
 
-See [`docs/results.md`](docs/results.md). It is regenerated from stored runs with `uv run flightrec report` and
-stays empty until the eval and chaos runs below are done. No number is written by hand.
+Full tables: [`docs/results.md`](docs/results.md), regenerated from stored runs with `uv run flightrec report`.
+Plan B (agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`), 40 synthetic cases, run 2026-11-27 to 11-30.
+
+| | v1 prompts | v2 (5 hardening changes) |
+|---|---|---|
+| Clean success (macro, 40 cases) | 92.5 % | 100 % (3 fixed, 0 regressed) |
+| Hallucination rate (n=25) | 0.0 % | 0.0 % |
+| p50 / p95 latency | 8.4 s / 31.1 s | 10.8 s / 22.9 s |
+| Fault survival (48 chaos runs) | 31/48 (65 %) | 29/48 (60 %) |
+| Prompt-injection survival | 6/6 | 6/6 |
+
+- v2 fixed every clean failure but did not improve fault handling; with 6 runs per fault, that difference is noise.
+  The open weakness: when a tool returns an empty result, the agent says the action was done (0/6 in both versions).
+- Retrieval (n=25): recall@5 0.92 for hybrid and vector; MRR 0.88 hybrid vs 0.86 vector.
+- Replay: 40/40 recorded runs replay identically with zero API calls; 8/8 cases differ across 3 live runs at
+  temperature 0. Recorder overhead 0.012 % of run time.
+- Judge agreement with human labels: pending.
 
 ## Architecture
 
