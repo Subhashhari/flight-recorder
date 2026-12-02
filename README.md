@@ -47,7 +47,8 @@ Plan B (agent `gemini-3.5-flash-lite`, judge `gemini-3.1-flash-lite`), 40 synthe
 - Retrieval (n=25): recall@5 0.92 for hybrid and vector; MRR 0.88 hybrid vs 0.86 vector.
 - Replay: 40/40 recorded runs replay identically with zero API calls; 8/8 cases differ across 3 live runs at
   temperature 0. Recorder overhead 0.012 % of run time.
-- Judge agreement with human labels: pending.
+- Judge agreement: 20/20 on a sample of 20 baseline replies (18 pass, 2 fail). The labels were drafted by a second
+  model (Claude) blind to the judge and approved by the author, not hand-labelled one by one.
 
 ## Architecture
 

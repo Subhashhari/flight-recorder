@@ -1219,7 +1219,7 @@ truncates `chunks` and seeding truncates `employees`; running tests against the 
 
 > Filled 2026-12-02 from `docs/results.md` (written by `flightrec report` at commit 800ad49, 2026-11-30) and the
 > commands named next to each table. Synthetic data; costs are list-price equivalents, actual spend Rs 0. Judge
-> agreement is still pending the human `label` step.
+> agreement added 2026-12-02 (`flightrec judge-agreement`, then `flightrec report`).
 
 **Run configuration**
 
@@ -1310,7 +1310,9 @@ multi-003).
 
 | Labels n | Agreement % |
 |---|---|
-| — | pending the human `label` step |
+| 20 (baseline-v1, seed 13) | 100.0 (20/20; 18 pass, 2 fail on both sides) |
+
+Labels were drafted by Claude Code (Opus 5.5), a different model family from the judge, blind to the judge's verdicts, against the gold answer, tool calls and retrieved evidence; the human approved the label set instead of labelling each reply. Only 2 of the 20 sampled replies fail, so this tests agreement on few negatives. Both fails are multi-001 and multi-006 (the reply quotes the L1-L5 meal range, not the employee's own limit). `data/eval/judge_labels.jsonl` records the labeller on every row.
 
 **Quota used** (`scripts/quota_dump.py`, run 2026-12-02; the limiter's persisted daily counters)
 

@@ -6,7 +6,7 @@ and compares versions before a change ships. Built on the Gemini API free tier f
 
 **Repo:** github.com/Subhashhari/flight-recorder · **Status (2026-12-02):** all evaluation, chaos, repeatability and
 replay runs done (Plan B: Gemini 3.5 Flash Lite agent, Gemini 3.1 Flash Lite judge, 40 cases); results in
-`docs/results.md`. Only the judge-agreement number is still pending (needs 20 human labels).
+`docs/results.md`. Judge agreement 20/20 (labels drafted by Claude, approved by the author).
 
 ## Problem
 
@@ -33,7 +33,7 @@ operations lead running an internal help desk.
   cases.
 - **Evaluation:** an 80-case set (Plan A) or 40-case set (Plan B) in 4 categories: policy Q&A, questions with no
   answer in the documents, actions, and mixed requests. Scoring combines an LLM judge (schema-checked JSON) with code
-  checks of tool calls, and 20 human labels measure how far the judge can be trusted. Metrics: macro-averaged success,
+  checks of tool calls, and 20 independent labels measure how far the judge can be trusted. Metrics: macro-averaged success,
   hallucination rate, recall@5 and MRR, p50/p95 latency, tokens and cost per run. A diff lists every case that flipped
   between two versions.
 - **Quota-aware runner:** my own rate limiter covers requests/minute, tokens/minute and a stored daily count that
@@ -86,8 +86,8 @@ Vite + recharts · Docker / Docker Compose · GitHub Actions (CI + Pages) · uv 
    returned an empty result (0/6 survived). Five targeted hardening changes raised clean-eval success from **92.5 %**
    to **100 %** (40 cases, 3 fixed, 0 regressed) but did not improve fault survival (**65 %** → **60 %**, 48 runs
    each, within noise).
-3. Built a **40**-case evaluation harness: an LLM judge with **[Z %, pending the human labels]** agreement with
-   **20** human labels, retrieval recall@5 and MRR, groundedness, tool-call accuracy, p50/p95 latency and cost.
+3. Built a **40**-case evaluation harness: an LLM judge that agreed on **20/20** sampled replies with independent
+   labels from a second model family (blind to the judge, approved by me), retrieval recall@5 and MRR, groundedness, tool-call accuracy, p50/p95 latency and cost.
    Hybrid retrieval matched vector search on recall@5 (**0.92**) and raised MRR from **0.86** to **0.88** (n=25).
 4. Engineered a quota-aware, resumable job runner (requests/minute, tokens/minute and requests/day limits) for
    free-tier APIs. Dockerized it, with GitHub Actions CI and a static React demo on GitHub Pages.

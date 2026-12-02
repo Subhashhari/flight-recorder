@@ -169,6 +169,13 @@ def write_results_md() -> str:
     md += ["## Judge agreement", "Command: `flightrec label` then `flightrec judge-agreement`", "",
            "| labels n | agreement % |", "|---|---|",
            f"| {ja['n']} | {_pct(ja['agreement'])} |" if ja else "| — | not labelled yet |", ""]
-    out = "\n".join(md) + "\n"
+    if ja:
+        md += [f"Reference labels: {ja['human_pass']} pass / {ja['n'] - ja['human_pass']} fail; judge: "
+               f"{ja['judge_pass']} pass."]
+        from flightrec.config import EVAL_DIR
+        from flightrec.evals.cases import read_jsonl
+        who = sorted({r.get("labeller", "human (flightrec label)") for r in read_jsonl(EVAL_DIR / "judge_labels.jsonl")})
+        md += ["Labelled by: " + "; ".join(who) + ".", ""]
+    out ="\n".join(md) + "\n"
     (DOCS_DIR / "results.md").write_text(out, encoding="utf-8")
     return out

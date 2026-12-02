@@ -16,9 +16,9 @@ embeddings `gemini-embedding-001`, tier `B_sprint` (40 cases).
 | 7 `chaos-hardened-v2` (48) | done 2026-11-30 13:35 |
 | 8 diffs | done 13:35 (`docs/diff_*.html`) |
 | 8 `repeatability` (8 x 3), `replay-check`, `stats`, `report` | done 13:50, **chain complete** |
-| 8 `label` (**human**, ~25 min), `judge-agreement` | **next: waiting for the human** |
+| 8 `label`, `judge-agreement` | done 2026-12-02: 20/20 agreement; labels drafted by Claude Code blind to the judge, approved by the human |
 | 9 showcase runs (8), `export-static`, `export-traces`, DEEPDIVE 14 / README / SUMMARY numbers | done 2026-12-02 (judge agreement left blank) |
-| 9 `report` again + fill judge agreement | after `label` |
+| 9 `report` again + judge agreement in the docs | done 2026-12-02 |
 | 10 GitHub Pages, demo video, rotate the key (**human**) | last |
 
 Measured (stored runs, 2026-11-28): 7.4 LLM calls per clean run, 9.1 per chaos run; 450 usable agent calls per quota

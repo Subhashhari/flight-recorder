@@ -1,5 +1,5 @@
 # Results (all numbers produced by the commands shown)
-Plan: B · Agent model: gemini-3.5-flash-lite · Judge model: gemini-3.1-flash-lite · Embedding model: gemini-embedding-001 · Tier: B_sprint · Commit: 800ad49 · Date: 2026-11-30
+Plan: B · Agent model: gemini-3.5-flash-lite · Judge model: gemini-3.1-flash-lite · Embedding model: gemini-embedding-001 · Tier: B_sprint · Commit: 3a8ca66 · Date: 2026-12-02
 
 Synthetic data (Northwind Labs). Costs are list-price equivalents (config/pricing.yaml); actual spend Rs 0. Statistics exclude `rate_limited` runs (HTTP 429 or a 5xx server error still failing after 3 retries) and `paused` runs (daily quota spent).
 
@@ -70,5 +70,8 @@ Command: `flightrec label` then `flightrec judge-agreement`
 
 | labels n | agreement % |
 |---|---|
-| — | not labelled yet |
+| 20 | 100.0 |
+
+Reference labels: 18 pass / 2 fail; judge: 18 pass.
+Labelled by: claude-code (Opus 5.5), blind to the judge verdict; label set approved by the human 2026-12-02.
 
